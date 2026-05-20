@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculus in Agrotech: Oil Palm Growth Rates</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col justify-between">
+
+    <header class="bg-emerald-700 text-white py-6 px-4 shadow-md text-center">
+        <h1 class="text-2xl md:text-4xl font-bold tracking-wide">Agrotech Calculus Application</h1>
+        <p class="text-emerald-100 text-sm md:text-base mt-2 font-light">
+            SFA: Agrotech Undergraduate Module &bull; Interactive Derivatives Simulator
+        </p>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8 items-start flex-grow">
+        
+        <div class="space-y-6 lg:col-span-1">
+            
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                <h2 class="text-xl font-bold text-emerald-800 mb-3 flex items-center gap-2">
+                    🌱 The Bioscience Scenario
+                </h2>
+                <p class="text-sm leading-relaxed text-slate-600">
+                    In Malaysian oil palm management (<em>Elaeis guineensis</em>), tracking the cumulative canopy height during the critical early-to-mid establishment phase (Months 0 to 60) is vital for fertilizer optimization. 
+                </p>
+                <p class="text-sm leading-relaxed text-slate-600 mt-2">
+                    While the total height tells us how large the tree is, the <strong>derivative $f'(x)$</strong> tells us the exact <strong>growth rate (cm/month)</strong> at any specific month. Catching peak acceleration allows precision application of nutrients.
+                </p>
+                <div class="mt-3 text-xs text-slate-400 border-t border-slate-100 pt-2">
+                    <strong>Data Reference:</strong> Standardized growth curve profiles inspired by the <em>Malaysian Palm Oil Board (MPOB)</em> agronomy yield and growth guidelines.
+                </div>
+            </div>
+
+            <div class="bg-emerald-950 text-emerald-50 p-6 rounded-2xl shadow-md space-y-4">
+                <h2 class="text-lg font-bold tracking-wide border-b border-emerald-800 pb-2">
+                    🧮 Mathematical Model
+                </h2>
+                
+                <div>
+                    <span class="block text-xs uppercase tracking-wider text-emerald-400 font-semibold">
+                        Height Function $f(x)$ (Sigmoid Curve)
+                    </span>
+                    <div class="bg-emerald-900/50 p-3 rounded-lg font-mono text-xs md:text-sm my-1 overflow-x-auto text-center text-white">
+                        $f(x) = \frac{400}{1 + e^{-0.1(x - 30)}}$
+                    </div>
+                    <span class="text-[11px] text-emerald-300 block">
+                        Yields canopy height in centimeters ($\text{cm}$) at month $x$.
+                    </span>
+                </div>
+
+                <div>
+                    <span class="block text-xs uppercase tracking-wider text-emerald-400 font-semibold">
+                        Growth Rate $f'(x)$ (First Derivative)
+                    </span>
+                    <div class="bg-emerald-900/50 p-3 rounded-lg font-mono text-xs md:text-sm my-1 overflow-x-auto text-center text-white">
+                        $f'(x) = \frac{40 \cdot e^{-0.1(x - 30)}}{(1 + e^{-0.1(x - 30)})^2}$
+                    </div>
+                    <span class="text-[11px] text-emerald-300 block">
+                        Yields instant growth speed in $\text{cm/month}$ at exactly month $x$.
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-6">
+            
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                <div class="mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800">Oil Palm Growth Over 60 Months</h2>
+                        <p class="text-xs text-slate-400">Click anywhere on the line to run calculus calculations</p>
+                    </div>
+                    <span class="bg-emerald-100 text-emerald-800 text-xs px-3 py-1 rounded-full font-medium">
+                        Interactive Graph
+                    </span>
+                </div>
+                
+                <div class="relative w-full h-[300px] md:h-[400px]">
+                    <canvas id="growthChart"></canvas>
+                </div>
+            </div>
+
+            <div id="interactive-output" class="bg-white p-6 rounded-2xl border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-center min-h-[140px] transition-all duration-300">
+                <div id="prompt-message" class="space-y-2">
+                    <span class="text-3xl">👆</span>
+                    <p class="text-slate-500 text-sm font-medium">Click on any data node on the line graph above to isolate a specific month's growth stats.</p>
+                </div>
+
+                <div id="calc-result" class="hidden w-full text-left grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <span class="text-xs text-slate-400 uppercase font-bold tracking-wider">Selected Timeline</span>
+                        <p id="out-month" class="text-2xl font-black text-slate-700 mt-1">-</p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <span class="text-xs text-slate-400 uppercase font-bold tracking-wider">Absolute Height $f(x)$</span>
+                        <p id="out-height" class="text-2xl font-black text-emerald-600 mt-1">-</p>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
+                        <span class="text-xs text-emerald-600 uppercase font-bold tracking-wider">Growth Speed $f'(x)$</span>
+                        <p id="out-rate" class="text-2xl font-black text-emerald-700 mt-1">-</p>
+                    </div>
+                    <div class="md:col-span-3 bg-slate-800 text-slate-100 p-4 rounded-xl mt-2">
+                        <span class="text-xs uppercase tracking-widest text-amber-400 font-bold block mb-1">🌿 Agro-Insight (Layman Breakdown)</span>
+                        <p id="out-explanation" class="text-sm font-light leading-relaxed">-</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="bg-slate-900 text-slate-500 text-center py-4 text-xs border-t border-slate-800">
+        Designed for SFA Agrotech Academic Demonstration &copy; 2026. Built with Chart.js & Tailwind CSS.
+    </footer>
+
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <script>
+        // 1. Math functions mimicking actual biology profiles
+        const L = 400;   // Max carrying height capacity (cm)
+        const k = 0.1;   // Growth velocity coefficient
+        const x0 = 30;   // Inflection point midpoint (Month 30)
+
+        // Logistic Function: f(x)
+        function f(x) {
+            return L / (1 + Math.exp(-k * (x - x0)));
+        }
+
+        // Exact Analytic Derivative Function: f'(x)
+        function f_prime(x) {
+            const expTerm = Math.exp(-k * (x - x0));
+            numerator = L * k * expTerm;
+            denominator = Math.pow(1 + expTerm, 2);
+            return numerator / denominator;
+        }
+
+        // Generate dataset from Month 0 to Month 60
+        const monthsData = [];
+        const heightData = [];
+        for (let m = 0; m <= 60; m += 2) {
+            monthsData.push(m);
+            heightData.push(f(m).toFixed(1));
+        }
+
+        // 2. Render Chart.js
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        const growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: monthsData,
+                datasets: [{
+                    label: 'Canopy Height f(x) (cm)',
+                    data: heightData,
+                    borderColor: '#059669', // Emerald 600
+                    borderWidth: 3,
+                    backgroundColor: 'rgba(5, 150, 105, 0.05)',
+                    fill: true,
+                    tension: 0.3,
+                    pointBackgroundColor: '#047857',
+                    pointRadius: 3,
+                    pointHoverRadius: 8,
+                    pointHoverBackgroundColor: '#f59e0b', // Amber highlight on hover
+                    pointHoverBorderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 2000,
+                    easing: 'easeOutElastic'
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Time (Months Post-Planting)', color: '#475569', font: { weight: 'bold' } },
+                        grid: { color: '#f1f5f9' }
+                    },
+                    y: {
+                        title: { display: true, text: 'Cumulative Height (cm)', color: '#475569', font: { weight: 'bold' } },
+                        grid: { color: '#f1f5f9' },
+                        suggestedMax: 450
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                },
+                // Handle click interaction to trigger derivative visual output
+                onClick: (e) => {
+                    const activePoints = growthChart.getElementsAtEventForMode(e, 'nearest', { intersect: true }, true);
+                    if (activePoints.length > 0) {
+                        const index = activePoints[0].index;
+                        const selectedMonth = monthsData[index];
+                        processCalculusOutput(selectedMonth);
+                    }
+                }
+            }
+        });
+
+        // 3. Process Calculus Derivative Breakdown dynamically
+        function processCalculusOutput(month) {
+            // Compute true calculus metrics
+            const height = f(month).toFixed(2);
+            const rate = f_prime(month).toFixed(2);
+
+            // Fetch elements
+            const promptBox = document.getElementById('prompt-message');
+            const resultBox = document.getElementById('calc-result');
+            const dashboard = document.getElementById('interactive-output');
+
+            // Toggle dashboard states 
+            promptBox.classList.add('hidden');
+            resultBox.classList.remove('hidden');
+            dashboard.classList.remove('border-dashed', 'border-slate-200');
+            dashboard.classList.add('border-solid', 'border-emerald-500');
+
+            // Inject metrics
+            document.getElementById('out-month').innerText = `Month ${month}`;
+            document.getElementById('out-height').innerText = `${height} cm`;
+            document.getElementById('out-rate').innerText = `${rate} cm/mth`;
+
+            // Evaluate layman interpretation depending on location on derivative scale
+            let narrative = "";
+            if (month < 20) {
+                narrative = `At Month ${month}, the young palm tree is establishing its root structure. The growth derivative is small ($f'(${month}) = ${rate}\\text{ cm/month}$), meaning height is increasing slowly. Standard vegetative maintenance feeding is required here.`;
+            } else if (month >= 20 && month <= 40) {
+                narrative = `Alert! At Month ${month}, the crop is in its exponential vegetative phase. The derivative value is spiking or near its peak ($f'(${month}) = ${rate}\\text{ cm/month}$). The tree is stretching upward at maximum velocity! This represents the peak metabolic demand window. Nitrogen and potassium fertilization should be maximized right now to support this speed.`;
+            } else {
+                narrative = `By Month ${month}, the oil palm is maturing and shifting metabolic energy towards fruit bunch yield rather than vertical expansion. Notice how the derivative drops back down ($f'(${month}) = ${rate}\\text{ cm/month}$), confirming the growth rate is plateauing towards a carrying capacity. You can dial back height-promoting structural fertilizers.`;
+            }
+
+            document.getElementById('out-explanation').innerHTML = narrative;
+
+            // Trigger dynamic update for MathJax mathematical notation within the newly injected layout
+            if(window.MathJax) {
+                MathJax.typesetPromise([document.getElementById('out-explanation')]);
+            }
+        }
+    </script>
+</body>
+</html>
